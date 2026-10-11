@@ -1,0 +1,10 @@
+[VST3]
+; VST3 bundle or single-file .vst3. Match hoot/vermouth architecture.
+Module=%CommonProgramFiles%\VST3\YourInstrument.vst3
+; 1: show plugin editor, 0: render without opening an editor
+Editor=1
+
+[Vermouth]
+; Optional initial window position (screen coordinates, both required).
+WindposX=921
+WindposY=650
