@@ -179,6 +179,12 @@ DLLAPI int WINAPI vermouth_Get32(SINT32* pcm, UINT32 size)
     if (!s_pVst || (!pcm && size)) return -1;
     try { s_pVst->Process32(pcm, size); return 0; } catch (...) { return -1; }
 }
+DLLAPI int WINAPI vermouth_GetFloat(float* pcm, UINT32 size)
+{
+    std::lock_guard<std::mutex> lock(s_mutex);
+    if (!s_pVst || (!pcm && size)) return -1;
+    try { s_pVst->ProcessFloat(pcm, size); return 0; } catch (...) { return -1; }
+}
 DLLAPI HWND WINAPI vermouth_SetParent(HWND hWnd)
 {
     std::lock_guard<std::mutex> lock(s_mutex);

@@ -1,3 +1,4 @@
+#include <type_traits>
 #include "cmmidioutvst.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <thread>
@@ -53,10 +54,12 @@ struct CComMidiOutVst::Impl
                 {
                     double sample = audio.getSample(std::min(channel, outputs - 1), index);
                     if (!std::isfinite(sample)) sample = 0;
-                    if constexpr (sizeof(Sample) == 2) sample = std::clamp(sample, -1.0, 1.0);
-                    // Get32 intentionally retains the legacy 16-bit amplitude scale.
-                    sample = std::clamp(sample * 32767.0 - 0.5,
-                        double(std::numeric_limits<Sample>::min()), double(std::numeric_limits<Sample>::max()));
+                    if constexpr (!std::is_same_v<Sample, float>) {
+                        if constexpr (sizeof(Sample) == 2) sample = std::clamp(sample, -1.0, 1.0);
+                        // Get32 intentionally retains the legacy 16-bit amplitude scale.
+                        sample = std::clamp(sample * 32767.0 - 0.5,
+                            double(std::numeric_limits<Sample>::min()), double(std::numeric_limits<Sample>::max()));
+                    }
                     *buffer++ = static_cast<Sample>(sample);
                 }
             count -= size;
@@ -142,6 +145,7 @@ void CComMidiOutVst::Long(const uint8_t* lpMessage, UINT cbMessage)
 }
 void CComMidiOutVst::Process16(int16_t* lpBuffer, UINT nBufferCount) { m_pImpl->Process(lpBuffer, nBufferCount); }
 void CComMidiOutVst::Process32(int32_t* lpBuffer, UINT nBufferCount) { m_pImpl->Process(lpBuffer, nBufferCount); }
+void CComMidiOutVst::ProcessFloat(float* lpBuffer, UINT nBufferCount) { m_pImpl->Process(lpBuffer, nBufferCount); }
 
 
 
